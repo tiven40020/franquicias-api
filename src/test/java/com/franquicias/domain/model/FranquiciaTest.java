@@ -95,4 +95,26 @@ class FranquiciaTest {
         assertThat(franquicia.productoConMasStock()).singleElement()
                 .extracting(ProductoTopStock::stock).isEqualTo(30);
     }
+
+    @Test
+    void rn05_renombrarSucursalConNombreDeOtraLanzaConflicto() {
+        Franquicia franquicia = new Franquicia("Frisby");
+        Sucursal centro = new Sucursal("Centro");
+        franquicia.agregarSucursal(centro);
+        franquicia.agregarSucursal(new Sucursal("Norte"));
+
+        assertThatThrownBy(() -> franquicia.actualizarNombreSucursal(centro.getId(), "norte"))
+                .isInstanceOf(ConflictException.class);
+    }
+
+    @Test
+    void rn06_renombrarSucursalConSuMismoNombreNoEsConflicto() {
+        Franquicia franquicia = new Franquicia("Frisby");
+        Sucursal centro = new Sucursal("Centro");
+        franquicia.agregarSucursal(centro);
+
+        franquicia.actualizarNombreSucursal(centro.getId(), "CENTRO");
+
+        assertThat(centro.getNombre()).isEqualTo("CENTRO");
+    }
 }
